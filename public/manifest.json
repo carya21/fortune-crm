@@ -1,0 +1,38 @@
+{
+    "name": "Mr. 곽 식당 오늘의 운세",
+    "short_name": "곽식당 운세",
+    "description": "별자리와 오행으로 분석한 나만의 오늘의 운세 & 행운 메뉴",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0a0a14",
+    "theme_color": "#8b5cf6",
+    "lang": "ko",
+    "icons": [
+        {
+            "src": "/icons/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/icons/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "운세 확인하기",
+            "url": "/register",
+            "description": "새로운 운세 받기"
+        }
+    ],
+    "categories": [
+        "food",
+        "lifestyle",
+        "entertainment"
+    ]
+}

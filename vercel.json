@@ -1,0 +1,18 @@
+{
+    "version": 2,
+    "buildCommand": "npx prisma generate && npx prisma migrate deploy && next build",
+    "framework": "nextjs",
+    "regions": [
+        "icn1"
+    ],
+    "env": {
+        "DATABASE_URL": "@fortune_crm_database_url",
+        "DIRECT_URL": "@fortune_crm_direct_url",
+        "OPENAI_API_KEY": "@fortune_crm_openai_api_key",
+        "DIRECTSEND_USER_ID": "@fortune_crm_directsend_user_id",
+        "DIRECTSEND_API_KEY": "@fortune_crm_directsend_api_key",
+        "DIRECTSEND_SENDER": "@fortune_crm_directsend_sender",
+        "DIRECTSEND_OPT_OUT": "@fortune_crm_directsend_opt_out",
+        "CRON_SECRET": "@fortune_crm_cron_secret"
+    }
+}

@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "sqlite"
+  url       = env("DATABASE_URL")
+}
+
+// ──────────────────────────────────────────
+// 매장 (테넌트)
+// ──────────────────────────────────────────
+model Store {
+  id           String  @id @default(uuid())
+  storeSlug    String  @unique // URL 식별자: "토레미갈비"
+  storeName    String          // 표시 이름: "똘래미 갈비"
+  ownerEmail   String  @unique
+  passwordHash String
+
+  // API 키 (AES-256-GCM 암호화 저장)
+  openaiKeyEnc String? // OpenAI API Key
+  dsUserIdEnc  String? // 다이렉트센드 계정 ID
+  dsApiKeyEnc  String? // 다이렉트센드 API Key
+  dsSender     String? // 발신번호 (평문 — 민감정보 아님)
+  dsOptOut     String? // 080 수신거부 번호
+
+  // 브랜딩
+  themeColor String  @default("#8b5cf6")
+  logoEmoji  String  @default("🔮")
+
+  // 상태
+  plan      String   @default("free") // free / pro
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  customers   Customer[]
+  menus       Menu[]
+  messageJobs MessageJob[]
+  fortunes    Fortune[]
+}
+
+// ──────────────────────────────────────────
+// 고객
+// ──────────────────────────────────────────
+model Customer {
+  id                String    @id @default(uuid())
+  storeId           String
+  customerName      String
+  phoneNumberE164   String
+  phoneHash         String?
+  birthDate         String    // YYYY-MM-DD
+  gender            String?   // male / female / other
+  birthTime         String?   // HH:mm
+  joinDate          DateTime  @default(now())
+  marketingAgree    Boolean   @default(false)
+  marketingAgreeAt  DateTime?
+  marketingOptOutAt DateTime?
+  consentVersion    String    @default("1.0")
+  sourceChannel     String?
+  campaignId        String?
+  lastFortuneAt     DateTime?
+  lastMessageAt     DateTime?
+  status            String    @default("active") // active / opted_out / blocked
+
+  store       Store        @relation(fields: [storeId], references: [id])
+  consentLogs ConsentLog[]
+  messageJobs MessageJob[]
+  fortunes    Fortune[]
+
+  @@unique([storeId, phoneNumberE164]) // 같은 번호도 매장별 중복 허용
+  @@index([storeId])
+  @@index([storeId, status])
+  @@index([storeId, marketingAgree])
+  @@index([storeId, birthDate])
+}
+
+// ──────────────────────────────────────────
+// 동의 로그
+// ──────────────────────────────────────────
+model ConsentLog {
+  id             String   @id @default(uuid())
+  customerId     String
+  storeId        String
+  consentType    String   // service / marketing
+  consentValue   Boolean
+  consentText    String
+  consentVersion String
+  capturedAt     DateTime @default(now())
+  ipAddress      String?
+  userAgent      String?
+  referrer       String?
+
+  customer Customer @relation(fields: [customerId], references: [id])
+}
+
+// ──────────────────────────────────────────
+// 메시지 작업
+// ──────────────────────────────────────────
+model MessageJob {
+  id                String    @id @default(uuid())
+  storeId           String
+  customerId        String
+  messageType       String    // birthday / join_30 / fortune_remind / promo
+  channel           String    @default("sms")
+  messageBody       String?
+  templateId        String?
+  scheduledAt       DateTime
+  sentAt            DateTime?
+  deliveryStatus    String    @default("pending") // pending / sent / failed / cancelled
+  providerMessageId String?
+  failReason        String?
+  idempotencyKey    String    @unique
+
+  store    Store    @relation(fields: [storeId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([storeId, deliveryStatus])
+  @@index([storeId, scheduledAt])
+}
+
+// ──────────────────────────────────────────
+// 운세
+// ──────────────────────────────────────────
+model Fortune {
+  id           String   @id @default(uuid())
+  storeId      String
+  customerId   String
+  zodiacSign   String
+  todayEnergy  String
+  actionAdvice String
+  luckyMenu    String
+  luckyMenuId  String?
+  generatedAt  DateTime @default(now())
+
+  store    Store    @relation(fields: [storeId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+  menu     Menu?    @relation(fields: [luckyMenuId], references: [id])
+
+  @@index([storeId])
+}
+
+// ──────────────────────────────────────────
+// 메뉴
+// ──────────────────────────────────────────
+model Menu {
+  id        String   @id @default(uuid())
+  storeId   String
+  name      String
+  tags      String // SQLite 호환을 위해 JSON 문자열로 저장
+  element   String   // 오행: 火, 金, 土, 水, 木
+  price     Int?
+  available Boolean  @default(true)
+
+  store    Store     @relation(fields: [storeId], references: [id])
+  fortunes Fortune[]
+
+  @@index([storeId])
+}

@@ -1,0 +1,14 @@
+{
+    "name": "fortune-crm-scheduler",
+    "version": "1.0.0",
+    "description": "Railway 배포용 일일 배치 스케줄러",
+    "scripts": {
+        "start": "npx tsx scripts/daily-scheduler.ts",
+        "scheduler": "npx tsx scripts/daily-scheduler.ts"
+    },
+    "dependencies": {
+        "@prisma/client": "^6.19.2",
+        "dotenv": "^17.3.1",
+        "tsx": "^4.21.0"
+    }
+}
